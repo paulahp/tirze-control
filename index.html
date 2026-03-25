@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paula · Lipoland Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1828;
+    --surface2: #231f35;
+    --accent: #c8a96e;
+    --accent2: #9b7fd4;
+    --accent3: #6ecba8;
+    --text: #f0ece4;
+    --muted: #7a7591;
+    --danger: #e07070;
+    --border: rgba(200,169,110,0.15);
+    --glow: rgba(200,169,110,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* background ambient */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(155,127,212,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -200px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(110,203,168,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 16px 100px; }
+
+  /* HEADER */
+  header {
+    padding: 32px 0 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .header-left h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .header-left p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 300;
+  }
+  .date-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .date-badge strong { color: var(--text); display: block; font-size: 14px; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.3;
+  }
+  .card:hover { border-color: rgba(200,169,110,0.3); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .card-icon { font-size: 18px; }
+
+  /* WATER */
+  .water-display {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .water-amount {
+    font-family: 'Fraunces', serif;
+    font-size: 52px;
+    font-weight: 600;
+    color: #6ecba8;
+    line-height: 1;
+  }
+  .water-unit { font-size: 14px; color: var(--muted); padding-bottom: 8px; }
+  .water-goal { font-size: 12px; color: var(--muted); }
+  .water-goal span { color: var(--accent3); font-weight: 500; }
+
+  .water-bar {
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .water-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3d9e7e, #6ecba8);
+    border-radius: 100px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .water-btns { display: flex; gap: 8px; }
+  .water-btn {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .water-btn:hover { background: rgba(110,203,168,0.1); border-color: var(--accent3); color: var(--accent3); }
+  .water-btn.primary { background: rgba(110,203,168,0.15); border-color: rgba(110,203,168,0.4); color: var(--accent3); }
+
+  /* MEALS */
+  .meals-grid { display: grid; gap: 10px; }
+  .meal-item {
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .meal-item:hover { border-color: var(--border); }
+  .meal-item.done { border-color: rgba(110,203,168,0.25); background: rgba(110,203,168,0.05); }
+  .meal-check {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .meal-item.done .meal-check { background: var(--accent3); border-color: var(--accent3); color: var(--bg); }
+  .meal-info { flex: 1; }
+  .meal-name { font-size: 14px; font-weight: 500; }
+  .meal-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .meal-kcal { font-size: 12px; color: var(--accent); font-weight: 500; }
+
+  /* WEIGHT */
+  .weight-display {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .weight-current {
+    font-family: 'Fraunces', serif;
+    font-size: 52px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .weight-unit { font-size: 14px; color: var(--muted); padding-bottom: 8px; }
+  .weight-goal-row { display: flex; gap: 16px; margin-bottom: 16px; }
+  .weight-stat { background: var(--surface2); border-radius: 12px; padding: 12px 16px; flex: 1; }
+  .weight-stat-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .weight-stat-val { font-size: 18px; font-weight: 600; font-family: 'Fraunces', serif; }
+  .weight-stat-val.green { color: var(--accent3); }
+  .weight-stat-val.purple { color: var(--accent2); }
+
+  .weight-input-row { display: flex; gap: 8px; }
+  .weight-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .weight-input:focus { border-color: var(--accent); }
+  .weight-input::placeholder { color: var(--muted); }
+  .btn {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn.secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.purple { background: var(--accent2); }
+
+  /* DOSE */
+  .dose-display { text-align: center; padding: 8px 0 16px; }
+  .dose-days {
+    font-family: 'Fraunces', serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1;
+  }
+  .dose-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .dose-info { 
+    background: var(--surface2); 
+    border-radius: 14px; 
+    padding: 14px 16px; 
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .dose-info-label { font-size: 12px; color: var(--muted); }
+  .dose-info-val { font-size: 14px; font-weight: 500; }
+  .dose-info-val.highlight { color: var(--accent); }
+  .dose-info-val.soon { color: #e8b86e; }
+  .dose-warning {
+    background: rgba(232,184,110,0.1);
+    border: 1px solid rgba(232,184,110,0.3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #e8b86e;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* ALERTS */
+  .alerts-list { display: grid; gap: 8px; }
+  .alert-item {
+    background: var(--surface2);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .alert-item.urgent { border-left-color: var(--danger); }
+  .alert-item.medium { border-left-color: #e8b86e; }
+  .alert-item.ok { border-left-color: var(--accent3); }
+  .alert-item:hover { background: rgba(255,255,255,0.03); }
+  .alert-icon { font-size: 20px; flex-shrink: 0; }
+  .alert-text { flex: 1; }
+  .alert-title { font-size: 13px; font-weight: 500; }
+  .alert-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .alert-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .alert-badge.urgent { background: rgba(224,112,112,0.2); color: var(--danger); }
+  .alert-badge.medium { background: rgba(232,184,110,0.2); color: #e8b86e; }
+  .alert-badge.ok { background: rgba(110,203,168,0.2); color: var(--accent3); }
+
+  /* TIPS */
+  .tip-card {
+    background: linear-gradient(135deg, rgba(155,127,212,0.12), rgba(110,203,168,0.08));
+    border: 1px solid rgba(155,127,212,0.2);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .tip-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .tip-text { font-size: 14px; line-height: 1.6; color: var(--text); }
+  .tip-emoji { font-size: 24px; position: absolute; top: 18px; right: 18px; }
+
+  /* PROGRESS RING */
+  .progress-ring-wrap { display: flex; justify-content: center; margin-bottom: 8px; }
+  .progress-ring { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--surface2); stroke-width: 8; }
+  .ring-fill { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1); }
+  .ring-text { transform: rotate(90deg); transform-origin: center; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(15,14,23,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 env(safe-area-inset-bottom, 8px);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    color: var(--muted);
+  }
+  .nav-item.active { color: var(--accent); }
+  .nav-item:hover { color: var(--text); }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 10px; font-weight: 500; letter-spacing: 0.3px; }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeUp 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--muted);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+    opacity: 0.3;
+  }
+  .modal h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+    color: var(--accent);
+  }
+  .modal p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+  .modal-actions { display: flex; gap: 8px; }
+
+  /* HISTORY */
+  .history-list { display: grid; gap: 6px; margin-top: 12px; }
+  .history-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .history-item .date { color: var(--muted); }
+  .history-item .val { font-weight: 500; }
+  .history-item .diff { font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  .history-item .diff.down { background: rgba(110,203,168,0.15); color: var(--accent3); }
+  .history-item .diff.up { background: rgba(224,112,112,0.15); color: var(--danger); }
+
+  /* IMC */
+  .imc-bar { margin: 12px 0; }
+  .imc-scale {
+    display: flex;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 8px;
+    margin-bottom: 6px;
+  }
+  .imc-seg { flex: 1; }
+  .imc-marker-wrap { position: relative; }
+  .imc-marker {
+    position: absolute;
+    top: -12px;
+    transform: translateX(-50%);
+    font-size: 16px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .section-title span { color: var(--accent); }
+
+  /* JOURNAL */
+  .journal-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 100px;
+    outline: none;
+    margin-bottom: 10px;
+    transition: border-color 0.2s;
+  }
+  .journal-textarea:focus { border-color: var(--accent2); }
+  .journal-textarea::placeholder { color: var(--muted); }
+
+  .symptom-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip.selected { background: rgba(155,127,212,0.2); border-color: var(--accent2); color: var(--accent2); }
+
+  /* toast */
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HOME -->
+  <section class="section active" id="sec-home">
+    <header>
+      <div class="header-left">
+        <h1>Olá, Paula ✨</h1>
+        <p>Dia <span id="day-count">1</span> com Lipoland</p>
+      </div>
+      <div class="date-badge">
+        <strong id="today-date">—</strong>
+        <span id="today-weekday">—</span>
+      </div>
+    </header>
+
+    <!-- WATER -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Água hoje</span>
+        <span class="card-icon">💧</span>
+      </div>
+      <div class="water-display">
+        <div class="water-amount" id="water-val">0</div>
+        <div class="water-unit">ml</div>
+      </div>
+      <div class="water-goal">Meta: <span>2.500 ml</span></div>
+      <div class="water-bar" style="margin-top:10px">
+        <div class="water-bar-fill" id="water-bar" style="width:0%"></div>
+      </div>
+      <div class="water-btns">
+        <button class="water-btn" onclick="addWater(200)">+ 200ml</button>
+        <button class="water-btn" onclick="addWater(300)">+ 300ml</button>
+        <button class="water-btn primary" onclick="addWater(500)">+ 500ml</button>
+        <button class="water-btn" onclick="resetWater()" style="color:var(--muted)">↩</button>
+      </div>
+    </div>
+
+    <!-- DOSE NEXT -->
+    <div class="card" style="background: linear-gradient(135deg, var(--surface), rgba(155,127,212,0.08));">
+      <div class="card-header">
+        <span class="card-title">Próxima dose</span>
+        <span class="card-icon">💉</span>
+      </div>
+      <div class="dose-info" style="margin-bottom:0">
+        <div>
+          <div class="dose-info-label">Lipoland · Tirzepatida</div>
+          <div class="dose-info-val highlight" id="next-dose-date">—</div>
+        </div>
+        <div style="text-align:right">
+          <div class="dose-info-label">Faltam</div>
+          <div class="dose-info-val soon" id="dose-days-left">— dias</div>
+        </div>
+      </div>
+      <div id="dose-warning" class="dose-warning" style="display:none">
+        ⚠️ Atenção: dose amanhã! Prepare a caneta.
+      </div>
+    </div>
+
+    <!-- MEALS QUICK -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Refeições</span>
+        <span class="card-icon">🍽️</span>
+      </div>
+      <div class="meals-grid" id="meals-home">
+        <div class="meal-item" onclick="toggleMeal(0)" id="meal-0">
+          <div class="meal-check" id="check-0"></div>
+          <div class="meal-info">
+            <div class="meal-name">☀️ Café da manhã</div>
+            <div class="meal-detail">Iogurte grego + chia + banana + 2 ovos</div>
+          </div>
+          <div class="meal-kcal">~380</div>
+        </div>
+        <div class="meal-item" onclick="toggleMeal(1)" id="meal-1">
+          <div class="meal-check" id="check-1"></div>
+          <div class="meal-info">
+            <div class="meal-name">🌤️ Almoço</div>
+            <div class="meal-detail">Proteína + arroz + legume + azeite</div>
+          </div>
+          <div class="meal-kcal">~460</div>
+        </div>
+        <div class="meal-item" onclick="toggleMeal(2)" id="meal-2">
+          <div class="meal-check" id="check-2"></div>
+          <div class="meal-info">
+            <div class="meal-name">🌙 Jantar</div>
+            <div class="meal-detail">Proteína leve + vegetal</div>
+          </div>
+          <div class="meal-kcal">~420</div>
+        </div>
+      </div>
+      <div style="margin-top:12px; text-align:center; font-size:12px; color:var(--muted)">
+        Total estimado: <strong style="color:var(--accent)" id="kcal-total">0</strong> kcal
+      </div>
+    </div>
+
+    <!-- TIP OF DAY -->
+    <div class="card" style="border-color: rgba(155,127,212,0.2);">
+      <div class="card-header">
+        <span class="card-title">Dica do dia</span>
+        <span class="card-icon">💡</span>
+      </div>
+      <div id="tip-home" class="tip-card" style="margin-bottom:0">
+        <div class="tip-tag">Tirzepatida</div>
+        <div class="tip-text" id="tip-text-home">Carregando...</div>
+        <div class="tip-emoji" id="tip-emoji-home">✨</div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- EVOLUÇÃO -->
+  <section class="section" id="sec-progress">
+    <h2 class="section-title">Sua <span>evolução</span></h2>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Peso atual</span>
+        <span class="card-icon">⚖️</span>
+      </div>
+      <div class="weight-display">
+        <div class="weight-current" id="weight-display">93,0</div>
+        <div class="weight-unit">kg</div>
+      </div>
+      <div class="weight-goal-row">
+        <div class="weight-stat">
+          <div class="weight-stat-label">Perdeu</div>
+          <div class="weight-stat-val green" id="lost-weight">0 kg</div>
+        </div>
+        <div class="weight-stat">
+          <div class="weight-stat-label">IMC</div>
+          <div class="weight-stat-val purple" id="imc-val">37,3</div>
+        </div>
+        <div class="weight-stat">
+          <div class="weight-stat-label">Meta</div>
+          <div class="weight-stat-val" id="goal-display">— kg</div>
+        </div>
+      </div>
+
+      <!-- IMC bar -->
+      <div class="imc-bar">
+        <div class="imc-scale">
+          <div class="imc-seg" style="background:#6ecba8" title="Abaixo do peso <18.5"></div>
+          <div class="imc-seg" style="background:#8bc4a8" title="Normal 18.5-24.9"></div>
+          <div class="imc-seg" style="background:#e8b86e" title="Sobrepeso 25-29.9"></div>
+          <div class="imc-seg" style="background:#e09070" title="Obesidade I 30-34.9"></div>
+          <div class="imc-seg" style="background:#e07070" title="Obesidade II 35-39.9"></div>
+          <div class="imc-seg" style="background:#c04040" title="Obesidade III 40+"></div>
+        </div>
+        <div class="imc-marker-wrap">
+          <div class="imc-marker" id="imc-marker" style="left:82%">▲</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:12px">
+          <span>15</span><span>18.5</span><span>25</span><span>30</span><span>35</span><span>40+</span>
+        </div>
+      </div>
+
+      <div class="weight-input-row" style="margin-top:8px">
+        <input class="weight-input" type="number" id="weight-input" placeholder="Novo peso (kg)" step="0.1">
+        <button class="btn" onclick="logWeight()">Salvar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Meta de peso</span>
+        <span class="card-icon">🎯</span>
+      </div>
+      <div class="weight-input-row">
+        <input class="weight-input" type="number" id="goal-input" placeholder="Seu peso meta (kg)" step="0.1">
+        <button class="btn secondary" onclick="setGoal()">Definir</button>
+      </div>
+      <div id="goal-progress-wrap" style="margin-top:14px; display:none">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:6px">
+          <span>Progresso até a meta</span>
+          <span id="goal-pct">0%</span>
+        </div>
+        <div class="water-bar">
+          <div class="water-bar-fill" id="goal-bar" style="background: linear-gradient(90deg, #9b7fd4, #c8a96e); width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Histórico de peso</span>
+        <span class="card-icon">📈</span>
+      </div>
+      <div class="history-list" id="weight-history">
+        <div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">
+          Registre seu peso para acompanhar a evolução
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOSE -->
+  <section class="section" id="sec-dose">
+    <h2 class="section-title">Dose <span>Lipoland</span></h2>
+
+    <div class="card" style="background: linear-gradient(135deg, var(--surface), rgba(155,127,212,0.1));">
+      <div class="card-header">
+        <span class="card-title">Controle da aplicação</span>
+        <span class="card-icon">💉</span>
+      </div>
+      <div class="dose-display">
+        <div class="dose-days" id="dose-day-count">1</div>
+        <div class="dose-label">dias de tratamento</div>
+      </div>
+      <div class="dose-info">
+        <div class="dose-info-label">Última aplicação</div>
+        <div class="dose-info-val highlight" id="last-dose">Não registrada</div>
+      </div>
+      <div class="dose-info">
+        <div class="dose-info-label">Próxima aplicação</div>
+        <div class="dose-info-val soon" id="next-dose-full">—</div>
+      </div>
+      <div style="margin-top:12px">
+        <button class="btn purple" style="width:100%; padding:14px; font-size:15px" onclick="openDoseModal()">
+          💉 Registrar aplicação de hoje
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Regras de ouro da aplicação</span>
+        <span class="card-icon">📋</span>
+      </div>
+      <div style="display:grid; gap:10px">
+        <div class="tip-card" style="padding:14px">
+          <div class="tip-tag">Local de aplicação</div>
+          <div class="tip-text" style="font-size:13px">Alterne entre abdômen, coxa e parte de trás do braço. Nunca aplique no mesmo local duas semanas seguidas.</div>
+        </div>
+        <div class="tip-card" style="padding:14px">
+          <div class="tip-tag">Momento ideal</div>
+          <div class="tip-text" style="font-size:13px">Aplique sempre no mesmo dia da semana. Pode ser com ou sem alimentação.</div>
+        </div>
+        <div class="tip-card" style="padding:14px">
+          <div class="tip-tag">Armazenamento</div>
+          <div class="tip-text" style="font-size:13px">Mantenha na geladeira (2–8°C). Depois de aberta, pode ficar até 30 dias em temperatura ambiente abaixo de 30°C.</div>
+        </div>
+        <div class="tip-card" style="padding:14px">
+          <div class="tip-tag">Efeitos colaterais comuns</div>
+          <div class="tip-text" style="font-size:13px">Náuseas, enjoo e saciedade precoce são normais no início. Evite refeições gordurosas e coma devagar.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Histórico de doses</span>
+        <span class="card-icon">🗓️</span>
+      </div>
+      <div class="history-list" id="dose-history">
+        <div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">
+          Nenhuma dose registrada ainda
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEMBRETES -->
+  <section class="section" id="sec-alerts">
+    <h2 class="section-title">Saúde & <span>Lembretes</span></h2>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Consultas e exames</span>
+        <span class="card-icon">🩺</span>
+      </div>
+      <div class="alerts-list">
+        <div class="alert-item urgent">
+          <div class="alert-icon">🔬</div>
+          <div class="alert-text">
+            <div class="alert-title">Endocrinologista — PAAF</div>
+            <div class="alert-sub">Nódulos tireoidianos TIRADS 5 · Acompanhamento anual</div>
+          </div>
+          <div class="alert-badge urgent">Urgente</div>
+        </div>
+        <div class="alert-item medium">
+          <div class="alert-icon">🦠</div>
+          <div class="alert-text">
+            <div class="alert-title">Repetir HPV</div>
+            <div class="alert-sub">Baixo risco detectado · Repetir em 6 meses (mai/2025)</div>
+          </div>
+          <div class="alert-badge medium">Mai/2025</div>
+        </div>
+        <div class="alert-item medium">
+          <div class="alert-icon">☀️</div>
+          <div class="alert-text">
+            <div class="alert-title">Vitamina D — repetir exame</div>
+            <div class="alert-sub">28,6 ng/ml · Ideal >30 · Repetir após 3 meses de suplementação</div>
+          </div>
+          <div class="alert-badge medium">3 meses</div>
+        </div>
+        <div class="alert-item medium">
+          <div class="alert-icon">🩸</div>
+          <div class="alert-text">
+            <div class="alert-title">Perfil de ferro completo</div>
+            <div class="alert-sub">Transferrina baixa (221) · Solicitar saturação de transferrina</div>
+          </div>
+          <div class="alert-badge medium">Próxima consulta</div>
+        </div>
+        <div class="alert-item medium">
+          <div class="alert-icon">🍬</div>
+          <div class="alert-text">
+            <div class="alert-title">Insulina + HOMA-IR</div>
+            <div class="alert-sub">Glicemia limítrofe (101) · Rastrear resistência insulínica</div>
+          </div>
+          <div class="alert-badge medium">Endocrinologista</div>
+        </div>
+        <div class="alert-item ok">
+          <div class="alert-icon">🫀</div>
+          <div class="alert-text">
+            <div class="alert-title">Perfil lipídico — monitorar</div>
+            <div class="alert-sub">Colesterol 193, LDL 125 · Repetir em 6 meses</div>
+          </div>
+          <div class="alert-badge ok">6 meses</div>
+        </div>
+        <div class="alert-item ok">
+          <div class="alert-icon">🦋</div>
+          <div class="alert-text">
+            <div class="alert-title">Anti-TPO / Anti-Tireoglobulina</div>
+            <div class="alert-sub">Solicitar ao endocrinologista — rastrear Hashimoto</div>
+          </div>
+          <div class="alert-badge ok">Endocrinologista</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Dias de preceito</span>
+        <span class="card-icon">🕯️</span>
+      </div>
+      <div style="background:var(--surface2); border-radius:14px; padding:14px 16px">
+        <div style="font-size:13px; margin-bottom:8px">Quartas e sextas — sem carne vermelha</div>
+        <div style="font-size:12px; color:var(--muted); line-height:1.7">
+          Opções: frango, peixe, ovo, tofu, leguminosas, ricota. 
+          O omelete de forno e o grão-de-bico ao curry são ótimas opções nesses dias.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Natação</span>
+        <span class="card-icon">🏊</span>
+      </div>
+      <div style="display:grid; gap:8px">
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px">
+          🍌 <strong>Antes:</strong> banana pequena 30 min antes — previne câimbra
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px">
+          🥚 <strong>Depois:</strong> priorize proteína na refeição seguinte (frango, ovo, peixe)
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px">
+          💧 <strong>Hidratação:</strong> beba 500ml extra nos dias de natação
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DIÁRIO -->
+  <section class="section" id="sec-journal">
+    <h2 class="section-title">Meu <span>diário</span></h2>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Como você está hoje?</span>
+        <span class="card-icon">📓</span>
+      </div>
+      <div class="symptom-chips" id="symptom-chips">
+        <div class="chip" onclick="toggleChip(this)">😊 Bem</div>
+        <div class="chip" onclick="toggleChip(this)">🤢 Náusea</div>
+        <div class="chip" onclick="toggleChip(this)">😴 Cansada</div>
+        <div class="chip" onclick="toggleChip(this)">💪 Animada</div>
+        <div class="chip" onclick="toggleChip(this)">😤 Sem fome</div>
+        <div class="chip" onclick="toggleChip(this)">🤕 Dor de cabeça</div>
+        <div class="chip" onclick="toggleChip(this)">💩 Intestino</div>
+        <div class="chip" onclick="toggleChip(this)">😁 Ótima</div>
+      </div>
+      <textarea class="journal-textarea" id="journal-text" placeholder="Anote como foi seu dia, o que comeu, como se sentiu com a medicação..."></textarea>
+      <button class="btn" style="width:100%" onclick="saveJournal()">Salvar anotação</button>
+    </div>
+
+    <div class="card" id="journal-history-card" style="display:none">
+      <div class="card-header">
+        <span class="card-title">Anotações anteriores</span>
+        <span class="card-icon">📚</span>
+      </div>
+      <div id="journal-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Dicas anti-enjoo</span>
+        <span class="card-icon">🌿</span>
+      </div>
+      <div style="display:grid; gap:8px">
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px; line-height:1.6">
+          🫚 Evite alimentos muito gordurosos ou fritos — potencializam náuseas com tirzepatida
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px; line-height:1.6">
+          🐢 Coma devagar, em pequenas quantidades — a medicação retarda o esvaziamento gástrico
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px; line-height:1.6">
+          🛌 Não deite imediatamente após comer — espere pelo menos 1 hora
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px; line-height:1.6">
+          🫧 Evite bebidas carbonatadas — refrigerantes e água com gás pioram o desconforto
+        </div>
+        <div style="background:var(--surface2); border-radius:12px; padding:12px 16px; font-size:13px; line-height:1.6">
+          🫚 Azeite em excesso pode causar náusea — use no máximo 1 col. de sopa por refeição
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goTo('home', this)">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Início</span>
+  </button>
+  <button class="nav-item" onclick="goTo('progress', this)">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">Evolução</span>
+  </button>
+  <button class="nav-item" onclick="goTo('dose', this)">
+    <span class="nav-icon">💉</span>
+    <span class="nav-label">Dose</span>
+  </button>
+  <button class="nav-item" onclick="goTo('alerts', this)">
+    <span class="nav-icon">🔔</span>
+    <span class="nav-label">Saúde</span>
+  </button>
+  <button class="nav-item" onclick="goTo('journal', this)">
+    <span class="nav-icon">📓</span>
+    <span class="nav-label">Diário</span>
+  </button>
+</nav>
+
+<!-- DOSE MODAL -->
+<div class="modal-overlay" id="dose-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>💉 Registrar dose</h3>
+    <p>Confirmar aplicação do Lipoland hoje (<span id="modal-date">—</span>)?<br>
+    A próxima dose será agendada para daqui 7 dias.</p>
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:8px">Local de aplicação:</div>
+      <div class="symptom-chips" id="site-chips">
+        <div class="chip" onclick="toggleChipSingle(this, 'site')">Abdômen</div>
+        <div class="chip" onclick="toggleChipSingle(this, 'site')">Coxa D</div>
+        <div class="chip" onclick="toggleChipSingle(this, 'site')">Coxa E</div>
+        <div class="chip" onclick="toggleChipSingle(this, 'site')">Braço D</div>
+        <div class="chip" onclick="toggleChipSingle(this, 'site')">Braço E</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn secondary" style="flex:1" onclick="closeDoseModal()">Cancelar</button>
+      <button class="btn purple" style="flex:2" onclick="confirmDose()">Confirmar aplicação</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const START_DATE = new Date('2025-03-25');
+
+function getData(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? def; } 
+  catch { return def; }
+}
+function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+// ── INIT ──────────────────────────────────────────────────────
+function init() {
+  updateDate();
+  updateWater();
+  updateMeals();
+  updateDose();
+  updateTip();
+  updateWeight();
+  updateJournal();
+}
+
+// ── DATE ──────────────────────────────────────────────────────
+function updateDate() {
+  const now = new Date();
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('today-date').textContent = 
+    `${now.getDate()} ${months[now.getMonth()]}`;
+  document.getElementById('today-weekday').textContent = days[now.getDay()];
+  
+  const diffDays = Math.floor((now - START_DATE) / 86400000) + 1;
+  document.getElementById('day-count').textContent = Math.max(1, diffDays);
+  document.getElementById('dose-day-count').textContent = Math.max(1, diffDays);
+  document.getElementById('modal-date').textContent = 
+    `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()}`;
+}
+
+// ── WATER ──────────────────────────────────────────────────────
+const WATER_GOAL = 2500;
+function updateWater() {
+  const today = new Date().toDateString();
+  let w = getData('water', {});
+  if (w.date !== today) { w = {date: today, amount: 0}; setData('water', w); }
+  document.getElementById('water-val').textContent = w.amount;
+  const pct = Math.min(100, (w.amount / WATER_GOAL) * 100);
+  document.getElementById('water-bar').style.width = pct + '%';
+}
+function addWater(ml) {
+  const today = new Date().toDateString();
+  let w = getData('water', {date: today, amount: 0});
+  w.amount = Math.min(WATER_GOAL, w.amount + ml);
+  setData('water', w);
+  updateWater();
+  showToast(`+${ml}ml 💧 ${w.amount}ml / ${WATER_GOAL}ml`);
+  if (w.amount >= WATER_GOAL) showToast('🎉 Meta de água atingida!');
+}
+function resetWater() {
+  const today = new Date().toDateString();
+  setData('water', {date: today, amount: 0});
+  updateWater();
+  showToast('Água zerada');
+}
+
+// ── MEALS ──────────────────────────────────────────────────────
+const MEAL_KCAL = [380, 460, 420];
+function updateMeals() {
+  const today = new Date().toDateString();
+  let meals = getData('meals', {});
+  if (meals.date !== today) { meals = {date: today, done: [false,false,false]}; setData('meals', meals); }
+  let total = 0;
+  [0,1,2].forEach(i => {
+    const el = document.getElementById('meal-'+i);
+    const ch = document.getElementById('check-'+i);
+    if (meals.done[i]) {
+      el.classList.add('done');
+      ch.textContent = '✓';
+      total += MEAL_KCAL[i];
+    } else {
+      el.classList.remove('done');
+      ch.textContent = '';
+    }
+  });
+  document.getElementById('kcal-total').textContent = total;
+}
+function toggleMeal(i) {
+  const today = new Date().toDateString();
+  let meals = getData('meals', {date: today, done: [false,false,false]});
+  if (meals.date !== today) meals = {date: today, done: [false,false,false]};
+  meals.done[i] = !meals.done[i];
+  setData('meals', meals);
+  updateMeals();
+  const names = ['Café da manhã','Almoço','Jantar'];
+  showToast(meals.done[i] ? `✅ ${names[i]} registrado!` : `${names[i]} desmarcado`);
+}
+
+// ── DOSE ──────────────────────────────────────────────────────
+function updateDose() {
+  const lastDose = getData('last-dose', null);
+  if (lastDose) {
+    const last = new Date(lastDose);
+    const next = new Date(last.getTime() + 7 * 86400000);
+    const now = new Date();
+    const daysLeft = Math.ceil((next - now) / 86400000);
+    
+    document.getElementById('last-dose').textContent = formatDate(last);
+    document.getElementById('next-dose-full').textContent = formatDate(next);
+    document.getElementById('next-dose-date').textContent = formatDate(next);
+    
+    if (daysLeft <= 0) {
+      document.getElementById('dose-days-left').textContent = 'Hoje!';
+      document.getElementById('dose-days-left').style.color = 'var(--danger)';
+    } else if (daysLeft === 1) {
+      document.getElementById('dose-days-left').textContent = 'Amanhã';
+      document.getElementById('dose-warning').style.display = 'flex';
+    } else {
+      document.getElementById('dose-days-left').textContent = daysLeft + ' dias';
+    }
+  } else {
+    document.getElementById('next-dose-date').textContent = 'Registre sua 1ª dose';
+    document.getElementById('dose-days-left').textContent = '—';
+  }
+  
+  // history
+  const history = getData('dose-history', []);
+  const el = document.getElementById('dose-history');
+  if (history.length === 0) {
+    el.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">Nenhuma dose registrada ainda</div>';
+  } else {
+    el.innerHTML = history.slice().reverse().map((d,i) => `
+      <div class="history-item">
+        <span class="date">${formatDate(new Date(d.date))}</span>
+        <span class="val">💉 ${d.site || 'Local n/i'}</span>
+        <span style="font-size:11px; color:var(--muted)">Dose ${history.length - i}</span>
+      </div>`).join('');
+  }
+}
+
+function openDoseModal() {
+  document.getElementById('dose-modal').classList.add('open');
+}
+function closeDoseModal() {
+  document.getElementById('dose-modal').classList.remove('open');
+}
+function confirmDose() {
+  const site = document.querySelector('#site-chips .chip.selected')?.textContent || '';
+  const now = new Date().toISOString();
+  setData('last-dose', now);
+  const history = getData('dose-history', []);
+  history.push({ date: now, site });
+  setData('dose-history', history);
+  closeDoseModal();
+  updateDose();
+  showToast('💉 Dose registrada! Próxima em 7 dias.');
+}
+
+// ── WEIGHT ──────────────────────────────────────────────────────
+function updateWeight() {
+  const history = getData('weight-history', [{date: new Date().toISOString(), weight: 93}]);
+  const current = history[history.length - 1].weight;
+  const initial = history[0].weight;
+  const lost = initial - current;
+  const imc = current / (1.58 * 1.58);
+  const goal = getData('weight-goal', null);
+  
+  document.getElementById('weight-display').textContent = current.toFixed(1).replace('.',',');
+  document.getElementById('lost-weight').textContent = (lost >= 0 ? '-' : '+') + Math.abs(lost).toFixed(1) + ' kg';
+  document.getElementById('imc-val').textContent = imc.toFixed(1).replace('.',',');
+  document.getElementById('goal-display').textContent = goal ? goal + ' kg' : '— kg';
+  
+  // IMC marker position (15 to 42+ range = 27 units wide)
+  const imcPct = Math.min(98, Math.max(2, ((imc - 15) / 27) * 100));
+  document.getElementById('imc-marker').style.left = imcPct + '%';
+  
+  if (goal) {
+    const totalToLose = initial - goal;
+    const pct = totalToLose > 0 ? Math.min(100, Math.max(0, (lost / totalToLose) * 100)) : 0;
+    document.getElementById('goal-progress-wrap').style.display = 'block';
+    document.getElementById('goal-bar').style.width = pct + '%';
+    document.getElementById('goal-pct').textContent = pct.toFixed(0) + '%';
+  }
+  
+  // history
+  const el = document.getElementById('weight-history');
+  if (history.length <= 1) {
+    el.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">Registre seu peso para acompanhar a evolução</div>';
+  } else {
+    el.innerHTML = history.slice(-8).reverse().map((h, i, arr) => {
+      const prev = arr[i+1];
+      const diff = prev ? (h.weight - prev.weight).toFixed(1) : null;
+      const diffClass = diff ? (diff < 0 ? 'down' : 'up') : '';
+      const diffText = diff ? `${diff > 0 ? '+' : ''}${diff} kg` : 'inicial';
+      return `<div class="history-item">
+        <span class="date">${formatDate(new Date(h.date))}</span>
+        <span class="val">${h.weight.toFixed(1).replace('.',',')} kg</span>
+        <span class="diff ${diffClass}">${diffText}</span>
+      </div>`;
+    }).join('');
+  }
+}
+
+function logWeight() {
+  const val = parseFloat(document.getElementById('weight-input').value);
+  if (!val || val < 30 || val > 300) { showToast('Peso inválido'); return; }
+  const history = getData('weight-history', [{date: new Date().toISOString(), weight: 93}]);
+  history.push({ date: new Date().toISOString(), weight: val });
+  setData('weight-history', history);
+  document.getElementById('weight-input').value = '';
+  updateWeight();
+  showToast(`⚖️ ${val.toFixed(1)} kg registrado!`);
+}
+
+function setGoal() {
+  const val = parseFloat(document.getElementById('goal-input').value);
+  if (!val || val < 30 || val > 200) { showToast('Meta inválida'); return; }
+  setData('weight-goal', val);
+  document.getElementById('goal-input').value = '';
+  updateWeight();
+  showToast(`🎯 Meta: ${val} kg definida!`);
+}
+
+// ── TIPS ──────────────────────────────────────────────────────
+const TIPS = [
+  { tag: 'Tirzepatida', text: 'Coma devagar e em pequenas porções. A tirzepatida retarda o esvaziamento gástrico — forçar volume pode causar náusea.', emoji: '🐢' },
+  { tag: 'Hidratação', text: 'Beba água em pequenos goles ao longo do dia. Sua meta é 2,5 litros. Nos dias de natação, adicione mais 500ml.', emoji: '💧' },
+  { tag: 'Ferro', text: 'Sua transferrina está levemente baixa. Consuma alimentos ricos em ferro (carne, feijão, lentilha) com vitamina C para melhorar a absorção.', emoji: '🥩' },
+  { tag: 'Vitamina D', text: 'Seu nível de vitamina D (28,6) está no limite inferior do ideal. Converse com seu médico sobre suplementação.', emoji: '☀️' },
+  { tag: 'Glicemia', text: 'Sua glicose de jejum (101) está no limite. Evite açúcar refinado e prefira carboidratos com fibras. A tirzepatida vai ajudar muito nisso.', emoji: '🍬' },
+  { tag: 'Natação', text: 'Antes de nadar, coma meia banana 30 minutos antes para evitar câimbras e manter energia durante o treino.', emoji: '🍌' },
+  { tag: 'Fígado', text: 'Você tem esteatose grau I. O emagrecimento é o melhor tratamento! Seus exames de fígado já melhoraram muito — continue assim.', emoji: '💚' },
+  { tag: 'Proteína', text: 'Com a tirzepatida reduzindo seu apetite, garanta ao menos 110g de proteína por dia para preservar a massa muscular.', emoji: '💪' },
+  { tag: 'Enjoo', text: 'Evite refeições muito gordurosas, principalmente após a dose. Gengibre em chá pode ajudar com a náusea.', emoji: '🫚' },
+  { tag: 'Colesterol', text: 'Seu colesterol caiu de 225 para 193 — ótima evolução! Continue priorizando azeite, peixes e sementes.', emoji: '❤️' },
+];
+
+function updateTip() {
+  const idx = Math.floor(Date.now() / 86400000) % TIPS.length;
+  const t = TIPS[idx];
+  document.getElementById('tip-tag') && (document.getElementById('tip-tag').textContent = t.tag);
+  const el = document.getElementById('tip-text-home');
+  const em = document.getElementById('tip-emoji-home');
+  if (el) el.textContent = t.text;
+  if (em) em.textContent = t.emoji;
+  // tip-tag inside home
+  const homeCard = document.querySelector('#sec-home .tip-tag');
+  if (homeCard) homeCard.textContent = t.tag;
+}
+
+// ── JOURNAL ──────────────────────────────────────────────────────
+function toggleChip(el) { el.classList.toggle('selected'); }
+function toggleChipSingle(el, group) {
+  document.querySelectorAll(`#${group}-chips .chip`).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveJournal() {
+  const text = document.getElementById('journal-text').value.trim();
+  const chips = [...document.querySelectorAll('#symptom-chips .chip.selected')].map(c => c.textContent).join(', ');
+  if (!text && !chips) { showToast('Escreva algo primeiro 😊'); return; }
+  const history = getData('journal-history', []);
+  history.push({ date: new Date().toISOString(), text, chips });
+  setData('journal-history', history);
+  document.getElementById('journal-text').value = '';
+  document.querySelectorAll('#symptom-chips .chip').forEach(c => c.classList.remove('selected'));
+  updateJournal();
+  showToast('📓 Anotação salva!');
+}
+
+function updateJournal() {
+  const history = getData('journal-history', []);
+  const card = document.getElementById('journal-history-card');
+  const list = document.getElementById('journal-list');
+  if (history.length === 0) { card.style.display = 'none'; return; }
+  card.style.display = 'block';
+  list.innerHTML = history.slice(-5).reverse().map(h => `
+    <div style="background:var(--surface2); border-radius:12px; padding:14px; margin-bottom:8px">
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px">${formatDate(new Date(h.date))}</div>
+      ${h.chips ? `<div style="font-size:12px; color:var(--accent2); margin-bottom:6px">${h.chips}</div>` : ''}
+      ${h.text ? `<div style="font-size:13px; line-height:1.6">${h.text}</div>` : ''}
+    </div>`).join('');
+}
+
+// ── NAV ──────────────────────────────────────────────────────
+function goTo(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function formatDate(d) {
+  const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// close modal on overlay click
+document.getElementById('dose-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeDoseModal();
+});
+
+// ── START ──────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
