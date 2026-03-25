@@ -952,11 +952,128 @@
 
 </div><!-- /app -->
 
+<!-- ALIMENTOS -->
+<section class="section" id="sec-food">
+  <h2 class="section-title">O que <span>comi hoje</span></h2>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Resumo do dia</span>
+      <span class="card-icon">📊</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:12px">
+      <div>
+        <div style="font-family:'Fraunces',serif; font-size:42px; font-weight:600; color:var(--accent); line-height:1" id="total-kcal-food">0</div>
+        <div style="font-size:12px; color:var(--muted)">de <strong style="color:var(--text)">1.400</strong> kcal</div>
+      </div>
+      <div style="text-align:right">
+        <div id="kcal-status" style="font-size:13px; color:var(--accent3)">Adicione alimentos 👆</div>
+        <div id="kcal-remaining" style="font-size:12px; color:var(--muted)">1.400 restantes</div>
+      </div>
+    </div>
+    <div class="water-bar" style="margin-bottom:16px">
+      <div id="kcal-bar" style="height:100%; border-radius:100px; background:linear-gradient(90deg,#c8a96e,#9b7fd4); width:0%; transition:width 0.5s cubic-bezier(0.4,0,0.2,1)"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px">
+      <div class="weight-stat">
+        <div class="weight-stat-label">Proteína</div>
+        <div style="font-size:20px; font-weight:700; font-family:'Fraunces',serif; color:#6ecba8" id="total-prot">0g</div>
+        <div style="font-size:10px; color:var(--muted)">meta: 110g</div>
+        <div class="water-bar" style="margin-top:6px; height:4px; margin-bottom:0">
+          <div id="bar-prot" style="height:100%; border-radius:100px; background:#6ecba8; width:0%; transition:width 0.4s"></div>
+        </div>
+      </div>
+      <div class="weight-stat">
+        <div class="weight-stat-label">Carbo</div>
+        <div style="font-size:20px; font-weight:700; font-family:'Fraunces',serif; color:#c8a96e" id="total-carb">0g</div>
+        <div style="font-size:10px; color:var(--muted)">meta: 145g</div>
+        <div class="water-bar" style="margin-top:6px; height:4px; margin-bottom:0">
+          <div id="bar-carb" style="height:100%; border-radius:100px; background:#c8a96e; width:0%; transition:width 0.4s"></div>
+        </div>
+      </div>
+      <div class="weight-stat">
+        <div class="weight-stat-label">Gordura</div>
+        <div style="font-size:20px; font-weight:700; font-family:'Fraunces',serif; color:#9b7fd4" id="total-fat">0g</div>
+        <div style="font-size:10px; color:var(--muted)">meta: 50g</div>
+        <div class="water-bar" style="margin-top:6px; height:4px; margin-bottom:0">
+          <div id="bar-fat" style="height:100%; border-radius:100px; background:#9b7fd4; width:0%; transition:width 0.4s"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Adicionar alimento</span>
+      <span class="card-icon">➕</span>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:14px">
+      <button class="chip selected" onclick="selectSlot(0,this)" style="flex:1; text-align:center; border:none; cursor:pointer">☀️ Café</button>
+      <button class="chip" onclick="selectSlot(1,this)" style="flex:1; text-align:center; border:none; cursor:pointer">🌤️ Almoço</button>
+      <button class="chip" onclick="selectSlot(2,this)" style="flex:1; text-align:center; border:none; cursor:pointer">🌙 Jantar</button>
+      <button class="chip" onclick="selectSlot(3,this)" style="flex:1; text-align:center; border:none; cursor:pointer">🍎 Lanche</button>
+    </div>
+    <div style="position:relative; margin-bottom:10px">
+      <input class="weight-input" id="food-search" placeholder="🔍 Buscar alimento..." oninput="searchFood(this.value)" autocomplete="off" style="width:100%">
+      <div id="food-suggestions" style="display:none; position:absolute; top:100%; left:0; right:0; background:var(--surface2); border:1px solid var(--border); border-radius:12px; z-index:50; max-height:220px; overflow-y:auto; margin-top:4px"></div>
+    </div>
+    <div id="food-selected-area" style="display:none; background:var(--surface2); border-radius:14px; padding:14px; margin-bottom:10px">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+        <div>
+          <div style="font-size:14px; font-weight:500" id="selected-food-name">—</div>
+          <div style="font-size:11px; color:var(--muted)">valores por 100g</div>
+        </div>
+        <button onclick="clearSelectedFood()" style="background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px">
+        <input class="weight-input" type="number" id="food-qty" placeholder="Quantidade em gramas" min="1" max="2000" style="flex:1" oninput="updateFoodPreview()">
+        <span style="font-size:13px; color:var(--muted); white-space:nowrap">gramas</span>
+      </div>
+      <div id="food-preview" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px; text-align:center; margin-bottom:10px">
+        <div style="background:rgba(200,169,110,0.1); border-radius:8px; padding:8px">
+          <div style="font-size:16px; font-weight:700; color:var(--accent)" id="prev-kcal">0</div>
+          <div style="font-size:10px; color:var(--muted)">kcal</div>
+        </div>
+        <div style="background:rgba(110,203,168,0.1); border-radius:8px; padding:8px">
+          <div style="font-size:16px; font-weight:700; color:var(--accent3)" id="prev-prot">0g</div>
+          <div style="font-size:10px; color:var(--muted)">prot</div>
+        </div>
+        <div style="background:rgba(200,169,110,0.08); border-radius:8px; padding:8px">
+          <div style="font-size:16px; font-weight:700; color:var(--accent)" id="prev-carb">0g</div>
+          <div style="font-size:10px; color:var(--muted)">carbo</div>
+        </div>
+        <div style="background:rgba(155,127,212,0.1); border-radius:8px; padding:8px">
+          <div style="font-size:16px; font-weight:700; color:var(--accent2)" id="prev-fat">0g</div>
+          <div style="font-size:10px; color:var(--muted)">gord</div>
+        </div>
+      </div>
+      <button class="btn" onclick="addFoodEntry()" style="width:100%">Adicionar</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Registrado hoje</span>
+      <div style="display:flex; gap:8px; align-items:center">
+        <span class="card-icon">📋</span>
+        <button onclick="clearFoodLog()" style="background:none; border:none; color:var(--muted); font-size:11px; cursor:pointer; text-decoration:underline">limpar tudo</button>
+      </div>
+    </div>
+    <div id="food-by-meal">
+      <div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">Nenhum alimento registrado ainda</div>
+    </div>
+  </div>
+</section>
+
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="goTo('home', this)">
     <span class="nav-icon">🏠</span>
     <span class="nav-label">Início</span>
+  </button>
+  <button class="nav-item" onclick="goTo('food', this)">
+    <span class="nav-icon">🥗</span>
+    <span class="nav-label">Alimentos</span>
   </button>
   <button class="nav-item" onclick="goTo('progress', this)">
     <span class="nav-icon">📊</span>
@@ -1311,8 +1428,239 @@ document.getElementById('dose-modal').addEventListener('click', function(e) {
   if (e.target === this) closeDoseModal();
 });
 
+// ── FOOD DATABASE ──────────────────────────────────────────────
+// valores por 100g: { kcal, prot, carb, fat }
+const FOODS = [
+  // proteínas
+  { name: 'Frango grelhado (peito)', kcal: 165, prot: 31, carb: 0, fat: 3.6 },
+  { name: 'Frango assado (coxa/sobrecoxa)', kcal: 215, prot: 26, carb: 0, fat: 12 },
+  { name: 'Ovo cozido', kcal: 155, prot: 13, carb: 1.1, fat: 11 },
+  { name: 'Ovo mexido (com azeite)', kcal: 175, prot: 12, carb: 1.2, fat: 13 },
+  { name: 'Tilápia grelhada', kcal: 96, prot: 20, carb: 0, fat: 1.7 },
+  { name: 'Atum em lata (água)', kcal: 109, prot: 25, carb: 0, fat: 1 },
+  { name: 'Sardinha em lata', kcal: 208, prot: 25, carb: 0, fat: 11 },
+  { name: 'Salmão grelhado', kcal: 208, prot: 20, carb: 0, fat: 13 },
+  { name: 'Tofu', kcal: 76, prot: 8, carb: 1.9, fat: 4.8 },
+  { name: 'Iogurte grego integral', kcal: 97, prot: 9, carb: 3.6, fat: 5 },
+  { name: 'Iogurte grego desnatado', kcal: 59, prot: 10, carb: 3.6, fat: 0.4 },
+  { name: 'Queijo cottage', kcal: 98, prot: 11, carb: 3.4, fat: 4.3 },
+  { name: 'Ricota', kcal: 174, prot: 11, carb: 3, fat: 13 },
+  { name: 'Feijão cozido', kcal: 77, prot: 5, carb: 14, fat: 0.5 },
+  { name: 'Lentilha cozida', kcal: 116, prot: 9, carb: 20, fat: 0.4 },
+  { name: 'Grão-de-bico cozido', kcal: 164, prot: 8.9, carb: 27, fat: 2.6 },
+  // carboidratos
+  { name: 'Arroz branco cozido', kcal: 130, prot: 2.7, carb: 28, fat: 0.3 },
+  { name: 'Batata cozida', kcal: 86, prot: 1.8, carb: 20, fat: 0.1 },
+  { name: 'Batata-doce cozida', kcal: 86, prot: 1.6, carb: 20, fat: 0.1 },
+  { name: 'Tapioca (goma)', kcal: 351, prot: 0.7, carb: 85, fat: 0.3 },
+  { name: 'Pão de forma integral', kcal: 247, prot: 8, carb: 45, fat: 3.4 },
+  { name: 'Aveia em flocos', kcal: 394, prot: 14, carb: 67, fat: 7 },
+  // frutas
+  { name: 'Banana prata', kcal: 89, prot: 1.1, carb: 23, fat: 0.3 },
+  { name: 'Banana nanica', kcal: 92, prot: 1.3, carb: 24, fat: 0.1 },
+  { name: 'Maçã', kcal: 52, prot: 0.3, carb: 14, fat: 0.2 },
+  { name: 'Laranja', kcal: 47, prot: 0.9, carb: 12, fat: 0.1 },
+  { name: 'Mamão papaia', kcal: 43, prot: 0.5, carb: 11, fat: 0.3 },
+  { name: 'Abacaxi', kcal: 50, prot: 0.5, carb: 13, fat: 0.1 },
+  { name: 'Morango', kcal: 32, prot: 0.7, carb: 7.7, fat: 0.3 },
+  { name: 'Uva', kcal: 69, prot: 0.7, carb: 18, fat: 0.2 },
+  { name: 'Melancia', kcal: 30, prot: 0.6, carb: 7.6, fat: 0.2 },
+  // legumes / vegetais
+  { name: 'Beterraba cozida', kcal: 43, prot: 1.6, carb: 10, fat: 0.2 },
+  { name: 'Cenoura cozida', kcal: 35, prot: 0.8, carb: 8, fat: 0.2 },
+  { name: 'Quiabo cozido', kcal: 33, prot: 2, carb: 7.5, fat: 0.2 },
+  { name: 'Chuchu cozido', kcal: 24, prot: 0.6, carb: 5.5, fat: 0.3 },
+  { name: 'Abobrinha cozida', kcal: 17, prot: 1.2, carb: 3.1, fat: 0.3 },
+  { name: 'Brócolis cozido', kcal: 35, prot: 2.4, carb: 7.2, fat: 0.4 },
+  { name: 'Espinafre cozido', kcal: 23, prot: 2.9, carb: 3.8, fat: 0.3 },
+  { name: 'Alface', kcal: 15, prot: 1.4, carb: 2.9, fat: 0.2 },
+  { name: 'Tomate', kcal: 18, prot: 0.9, carb: 3.9, fat: 0.2 },
+  // gorduras / sementes
+  { name: 'Azeite de oliva', kcal: 884, prot: 0, carb: 0, fat: 100 },
+  { name: 'Chia', kcal: 486, prot: 17, carb: 42, fat: 31 },
+  { name: 'Semente de abóbora', kcal: 559, prot: 30, carb: 11, fat: 49 },
+  { name: 'Semente de girassol', kcal: 584, prot: 21, carb: 20, fat: 51 },
+  { name: 'Amendoim', kcal: 567, prot: 26, carb: 16, fat: 49 },
+  // bebidas / laticínios
+  { name: 'Leite desnatado', kcal: 35, prot: 3.4, carb: 4.9, fat: 0.1 },
+  { name: 'Leite integral', kcal: 61, prot: 3.2, carb: 4.8, fat: 3.3 },
+  { name: 'Leite de coco light', kcal: 93, prot: 0.9, carb: 2, fat: 9.5 },
+];
+
+let selectedFood = null;
+let currentSlot = 0;
+const SLOT_NAMES = ['☀️ Café da manhã', '🌤️ Almoço', '🌙 Jantar', '🍎 Lanche'];
+const GOALS = { kcal: 1400, prot: 110, carb: 145, fat: 50 };
+
+function selectSlot(idx, btn) {
+  currentSlot = idx;
+  document.querySelectorAll('#sec-food .chip').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function searchFood(q) {
+  const box = document.getElementById('food-suggestions');
+  if (!q || q.length < 2) { box.style.display = 'none'; return; }
+  const results = FOODS.filter(f => f.name.toLowerCase().includes(q.toLowerCase())).slice(0, 8);
+  if (!results.length) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  box.innerHTML = results.map((f, i) => `
+    <div onclick="pickFood(${FOODS.indexOf(f)})" style="padding:12px 16px; cursor:pointer; border-bottom:1px solid rgba(255,255,255,0.04); font-size:13px; transition:background 0.15s"
+      onmouseover="this.style.background='rgba(200,169,110,0.08)'" onmouseout="this.style.background=''">
+      <div style="font-weight:500">${f.name}</div>
+      <div style="font-size:11px; color:var(--muted); margin-top:2px">${f.kcal} kcal · P: ${f.prot}g · C: ${f.carb}g · G: ${f.fat}g (por 100g)</div>
+    </div>`).join('');
+}
+
+function pickFood(idx) {
+  selectedFood = FOODS[idx];
+  document.getElementById('food-search').value = selectedFood.name;
+  document.getElementById('food-suggestions').style.display = 'none';
+  document.getElementById('selected-food-name').textContent = selectedFood.name;
+  document.getElementById('food-selected-area').style.display = 'block';
+  document.getElementById('food-qty').value = '';
+  document.getElementById('prev-kcal').textContent = '0';
+  document.getElementById('prev-prot').textContent = '0g';
+  document.getElementById('prev-carb').textContent = '0g';
+  document.getElementById('prev-fat').textContent = '0g';
+  document.getElementById('food-qty').focus();
+}
+
+function clearSelectedFood() {
+  selectedFood = null;
+  document.getElementById('food-search').value = '';
+  document.getElementById('food-selected-area').style.display = 'none';
+}
+
+function updateFoodPreview() {
+  if (!selectedFood) return;
+  const qty = parseFloat(document.getElementById('food-qty').value) || 0;
+  const ratio = qty / 100;
+  document.getElementById('prev-kcal').textContent = Math.round(selectedFood.kcal * ratio);
+  document.getElementById('prev-prot').textContent = (selectedFood.prot * ratio).toFixed(1) + 'g';
+  document.getElementById('prev-carb').textContent = (selectedFood.carb * ratio).toFixed(1) + 'g';
+  document.getElementById('prev-fat').textContent = (selectedFood.fat * ratio).toFixed(1) + 'g';
+}
+
+function addFoodEntry() {
+  if (!selectedFood) return;
+  const qty = parseFloat(document.getElementById('food-qty').value);
+  if (!qty || qty <= 0) { showToast('Digite a quantidade em gramas'); return; }
+  const ratio = qty / 100;
+  const entry = {
+    name: selectedFood.name,
+    qty,
+    slot: currentSlot,
+    kcal: Math.round(selectedFood.kcal * ratio),
+    prot: parseFloat((selectedFood.prot * ratio).toFixed(1)),
+    carb: parseFloat((selectedFood.carb * ratio).toFixed(1)),
+    fat: parseFloat((selectedFood.fat * ratio).toFixed(1)),
+    time: new Date().toISOString()
+  };
+  const today = new Date().toDateString();
+  let log = getData('food-log', {});
+  if (log.date !== today) log = { date: today, entries: [] };
+  log.entries.push(entry);
+  setData('food-log', log);
+  clearSelectedFood();
+  renderFoodLog();
+  showToast(`✅ ${entry.name} adicionado! +${entry.kcal} kcal`);
+}
+
+function clearFoodLog() {
+  if (!confirm('Limpar todos os alimentos de hoje?')) return;
+  setData('food-log', { date: new Date().toDateString(), entries: [] });
+  renderFoodLog();
+}
+
+function removeFoodEntry(idx) {
+  const today = new Date().toDateString();
+  let log = getData('food-log', { date: today, entries: [] });
+  log.entries.splice(idx, 1);
+  setData('food-log', log);
+  renderFoodLog();
+  showToast('Item removido');
+}
+
+function renderFoodLog() {
+  const today = new Date().toDateString();
+  let log = getData('food-log', { date: today, entries: [] });
+  if (log.date !== today) log = { date: today, entries: [] };
+
+  // totals
+  let totals = { kcal: 0, prot: 0, carb: 0, fat: 0 };
+  log.entries.forEach(e => {
+    totals.kcal += e.kcal; totals.prot += e.prot;
+    totals.carb += e.carb; totals.fat += e.fat;
+  });
+
+  // update summary
+  document.getElementById('total-kcal-food').textContent = totals.kcal;
+  document.getElementById('total-prot').textContent = totals.prot.toFixed(0) + 'g';
+  document.getElementById('total-carb').textContent = totals.carb.toFixed(0) + 'g';
+  document.getElementById('total-fat').textContent = totals.fat.toFixed(0) + 'g';
+
+  const kcalPct = Math.min(110, (totals.kcal / GOALS.kcal) * 100);
+  document.getElementById('kcal-bar').style.width = kcalPct + '%';
+  if (kcalPct > 100) document.getElementById('kcal-bar').style.background = 'linear-gradient(90deg,#e07070,#c04040)';
+  else document.getElementById('kcal-bar').style.background = 'linear-gradient(90deg,#c8a96e,#9b7fd4)';
+
+  const remaining = GOALS.kcal - totals.kcal;
+  document.getElementById('kcal-remaining').textContent = remaining > 0 ? `${remaining} kcal restantes` : `${Math.abs(remaining)} kcal acima da meta`;
+  if (totals.kcal === 0) document.getElementById('kcal-status').textContent = 'Adicione alimentos 👆';
+  else if (remaining > 200) document.getElementById('kcal-status').textContent = 'Dentro da meta 👍';
+  else if (remaining > 0) document.getElementById('kcal-status').textContent = 'Quase na meta! 🎯';
+  else document.getElementById('kcal-status').textContent = 'Meta atingida ⚠️';
+
+  document.getElementById('bar-prot').style.width = Math.min(100, (totals.prot / GOALS.prot) * 100) + '%';
+  document.getElementById('bar-carb').style.width = Math.min(100, (totals.carb / GOALS.carb) * 100) + '%';
+  document.getElementById('bar-fat').style.width = Math.min(100, (totals.fat / GOALS.fat) * 100) + '%';
+
+  // group by slot
+  const bySlot = [[], [], [], []];
+  log.entries.forEach((e, i) => bySlot[e.slot].push({ ...e, idx: i }));
+
+  const el = document.getElementById('food-by-meal');
+  if (log.entries.length === 0) {
+    el.innerHTML = '<div style="font-size:13px; color:var(--muted); text-align:center; padding:16px">Nenhum alimento registrado ainda</div>';
+    return;
+  }
+
+  el.innerHTML = bySlot.map((entries, slotIdx) => {
+    if (!entries.length) return '';
+    const slotTotals = entries.reduce((a, e) => ({
+      kcal: a.kcal + e.kcal, prot: a.prot + e.prot,
+      carb: a.carb + e.carb, fat: a.fat + e.fat
+    }), { kcal: 0, prot: 0, carb: 0, fat: 0 });
+    return `
+      <div style="margin-bottom:14px">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+          <div style="font-size:13px; font-weight:600">${SLOT_NAMES[slotIdx]}</div>
+          <div style="font-size:12px; color:var(--accent)">${slotTotals.kcal} kcal · P:${slotTotals.prot.toFixed(0)}g C:${slotTotals.carb.toFixed(0)}g G:${slotTotals.fat.toFixed(0)}g</div>
+        </div>
+        ${entries.map(e => `
+          <div style="background:var(--surface2); border-radius:12px; padding:12px 14px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center">
+            <div style="flex:1">
+              <div style="font-size:13px; font-weight:500">${e.name}</div>
+              <div style="font-size:11px; color:var(--muted); margin-top:2px">${e.qty}g · ${e.kcal} kcal · P:${e.prot}g C:${e.carb}g G:${e.fat}g</div>
+            </div>
+            <button onclick="removeFoodEntry(${e.idx})" style="background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer; padding:4px 4px 4px 12px">✕</button>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+// close suggestions on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('#food-search') && !e.target.closest('#food-suggestions')) {
+    const s = document.getElementById('food-suggestions');
+    if (s) s.style.display = 'none';
+  }
+});
+
 // ── START ──────────────────────────────────────────────────────
 init();
+renderFoodLog();
 </script>
 </body>
 </html>
